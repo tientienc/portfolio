@@ -1,13 +1,9 @@
-// Your details in one place. Edit these and every page updates.
+// The intro text on the home page.
 export const site = {
-  name: 'Your Name',
-  role: 'Developer & designer',
-  tagline: 'I build thoughtful, fast websites and apps.',
-  email: 'hello@example.com',
-  links: [
-    { label: 'GitHub', href: 'https://github.com/tientienc' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-  ],
+  name: 'tientien',
+  role: 'product designer, atlanta, ga',
+  welcome: 'welcome to the portfolio of tientien',
+  mantra: 'the mantra is to break stuff, build stuff, and have fun doing it',
 };
 
 // Prefix an internal path with the site's base path (e.g. "/portfolio/").

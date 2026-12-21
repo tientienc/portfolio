@@ -1,0 +1,402 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Artwork from './Artwork.astro';
+import { layouts, maxCards, pileOffset } from '../lib/layout';
+
+interface Props {
+  stack: CollectionEntry<'stacks'>;
+  cards: CollectionEntry<'cards'>[];
+  index: number;
+}
+
+const { stack, cards, index } = Astro.props;
+const layout = layouts[stack.id];
+if (!layout) throw new Error(`Add a layout for the "${stack.id}" stack in src/lib/layout.ts.`);
+if (cards.length > maxCards) {
+  throw new Error(
+    `The "${stack.id}" stack has ${cards.length} cards, but src/lib/layout.ts has room for ${maxCards}.`,
+  );
+}
+
+const { home, corner, label } = layout;
+const stackVars = {
+  '--hx': home.x,
+  '--hy': home.y,
+  '--hr': `${home.r}deg`,
+  '--side': corner.side,
+  '--edge': corner.edge,
+  '--cx': corner.x,
+  '--cy': corner.y,
+  '--cr': `${corner.r}deg`,
+  '--lx': label.x,
+  '--ly': label.y,
+  '--column': index,
+};
+
+const cardVars = (i: number) => {
+  const pile = pileOffset(i, home.r);
+  const spot = layout.spread[i];
+  return {
+    '--i': i,
+    '--dx': pile.x,
+    '--dy': pile.y,
+    '--dr': `${pile.r}deg`,
+    '--sx': spot.x,
+    '--sy': spot.y,
+    '--sr': `${spot.r}deg`,
+    '--size': spot.size,
+    '--shade': `var(--c${i + 1})`,
+  };
+};
+---
+
+<section class="stack" data-stack={stack.id} data-state="home" aria-label={stack.data.name} style={stackVars}>
+  <a class="opener" href={`#${stack.id}`} data-opener>
+    <span class="piece hit"></span>
+    <span class="name">{stack.data.name}</span>
+  </a>
+
+  <div class="contents" data-contents inert>
+    <div class="hub">
+      <span class="pin"></span>
+      <h2 tabindex="-1" data-heading>{stack.data.heading}</h2>
+      <p>{stack.data.overview}</p>
+      <a class="back" href="#" data-back>go back</a>
+    </div>
+
+    {cards.map(({ data }, i) => (
+      <figure class:list={['piece', 'card', { layered: data.layered }]} style={cardVars(i)}>
+        <div class="print">
+          {data.image
+            ? <Image src={data.image} alt={data.alt} widths={[400, 800]} sizes="400px" />
+            : !data.layered && <Artwork stack={stack.id} index={i} />}
+        </div>
+        {data.layered && !data.image && (
+          <div class="print overlay"><Artwork stack={stack.id} index={i} /></div>
+        )}
+        <figcaption>{data.title}</figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  /* Everything is placed by its center point, from the middle of the stage. */
+  .piece,
+  .name,
+  .hub {
+    position: absolute;
+    left: 50%;
+    top: var(--origin);
+    transform-origin: 0 0;
+    transform: translate(-50%, -50%);
+    /* Sideways and downward travel ease separately, so paths curve a little. */
+    translate: var(--tx) var(--ty);
+    --ease-x: var(--slide-a);
+    --ease-y: var(--slide-b);
+  }
+  /* Every other sheet curves the other way. */
+  .card:nth-of-type(even) {
+    --ease-x: var(--slide-b);
+    --ease-y: var(--slide-a);
+  }
+
+  .piece {
+    --loose: 1;
+    --w: calc(374.4 * var(--pile-scale) * var(--u));
+    --h: calc(262.5 * var(--pile-scale) * var(--u));
+    --ox: calc(var(--dx, 0) * var(--loose) * var(--pile-scale));
+    --oy: calc(var(--dy, 0) * var(--loose) * var(--pile-scale));
+    width: var(--w);
+    height: var(--h);
+    --tx: calc((var(--hx) + var(--ox)) * var(--u));
+    --ty: calc((var(--hy) + var(--oy)) * var(--u));
+    rotate: calc(var(--hr) + var(--dr, 0deg) * var(--loose));
+    /* Later sheets slide a touch longer. */
+    --time: calc(var(--slide-time) * (1 + var(--i, 0) * 0.04));
+    transition:
+      --tx var(--time) var(--ease-x),
+      --ty var(--time) var(--ease-y),
+      rotate var(--time) var(--turn),
+      width var(--time) var(--slide-a),
+      height var(--time) var(--slide-a);
+    transition-delay: calc(var(--i, 0) * var(--gather, 25ms));
+  }
+
+  .hit {
+    z-index: 11;
+  }
+  .card {
+    z-index: calc(10 - var(--i));
+  }
+
+  .print {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--shade);
+    border: calc(9 * var(--u)) solid var(--paper);
+    border-radius: calc(20 * var(--u));
+    box-shadow:
+      0 1px 2px rgb(27 31 36 / 0.16),
+      0 calc(10 * var(--u)) calc(26 * var(--u)) rgb(27 31 36 / 0.14);
+    transition: box-shadow 0.4s ease-out;
+  }
+  .print :global(svg) {
+    width: 78%;
+    height: 78%;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .print :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .overlay {
+    position: absolute;
+    left: -11%;
+    top: 16%;
+    width: 122%;
+    height: 68%;
+    opacity: 0;
+    background: var(--c3);
+    transition:
+      opacity 0.25s,
+      box-shadow 0.4s ease-out;
+  }
+
+  figcaption {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: var(--text);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .name {
+    z-index: 12;
+    --tx: calc(var(--hx) * var(--u));
+    --ty: calc(var(--hy) * var(--u));
+    rotate: var(--hr);
+    white-space: nowrap;
+    font-size: var(--name-size);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--mark);
+    transition:
+      --tx var(--slide-time) var(--ease-x),
+      --ty var(--slide-time) var(--ease-y),
+      rotate var(--slide-time) var(--turn),
+      font-size 0.45s ease-out,
+      color 0.3s,
+      /* The name waits for its cards to arrive, but leaves right away. */
+      opacity 0.2s 0.32s;
+  }
+
+  .opener {
+    text-decoration: none;
+    outline: none;
+  }
+  .hit {
+    border-radius: calc(20 * var(--u));
+  }
+  .opener:focus-visible .hit {
+    outline: 3px solid var(--ink);
+    outline-offset: 5px;
+  }
+
+  /* Hovering loosens the pile. */
+  .stack:has(.opener:focus-visible) .card {
+    --loose: 1.9;
+  }
+  @media (hover: hover) {
+    .stack:has(.opener:hover) .card {
+      --loose: 1.9;
+    }
+  }
+
+  .hub {
+    z-index: 5;
+    width: var(--hub);
+    padding: 44px 18px 18px;
+    text-align: center;
+    background: var(--paper);
+    border-radius: 14px;
+    box-shadow:
+      0 1px 2px rgb(27 31 36 / 0.16),
+      0 10px 26px rgb(27 31 36 / 0.12);
+    --tx: calc(var(--hx) * var(--u));
+    --ty: calc(var(--hy) * var(--u));
+    rotate: var(--hr);
+    scale: 0.7;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      --tx var(--slide-time) var(--ease-x),
+      --ty var(--slide-time) var(--ease-y),
+      rotate var(--slide-time) var(--turn),
+      scale var(--slide-time) var(--slide-a),
+      opacity var(--hub-fade, 0.2s),
+      visibility 0s var(--hub-fade, 0.2s);
+  }
+  .pin {
+    position: absolute;
+    left: 50%;
+    top: -28px;
+    width: 56px;
+    height: 56px;
+    margin-left: -28px;
+    border-radius: 50%;
+    background: var(--c1);
+    border: 5px solid var(--paper);
+  }
+  .hub h2 {
+    font-size: 1.25rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    outline: none;
+  }
+  .hub p {
+    margin: 6px 0 12px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .back {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--c1);
+    color: var(--mark);
+  }
+  .back:hover {
+    background: var(--c2);
+    color: var(--porcelain);
+  }
+  .back:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Spread out */
+  .stack[data-state='open'] {
+    .card {
+      z-index: calc(30 - var(--i));
+      width: calc(var(--size) * var(--card-scale) * var(--u));
+      height: calc(var(--size) * var(--card-scale) * var(--u));
+      --tx: calc(var(--sx) * var(--u));
+      --ty: calc(var(--sy) * var(--u));
+      rotate: var(--sr);
+      transition-delay: calc(var(--i) * var(--deal, 52ms));
+    }
+    /* A single sheet lies flatter than a pile, so its shadow tightens. */
+    .print {
+      box-shadow:
+        0 1px 2px rgb(27 31 36 / 0.2),
+        0 calc(3 * var(--u)) calc(9 * var(--u)) rgb(27 31 36 / 0.12);
+    }
+    .print :global(svg),
+    .overlay,
+    figcaption {
+      opacity: 1;
+    }
+    figcaption {
+      transition-delay: calc(0.24s + var(--i) * var(--deal, 52ms));
+    }
+    .hub {
+      z-index: 31;
+      --tx: 0px;
+      --ty: var(--hub-y);
+      rotate: 0deg;
+      scale: 1;
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    .opener {
+      visibility: hidden;
+    }
+    .name {
+      opacity: 0;
+      transition-delay: 0s;
+    }
+  }
+
+  /* Waiting in a corner while another stack is open */
+  .stack[data-state='corner'] {
+    /* The center card waits under its pile, so it travels with the stack. */
+    .hub {
+      --tx: calc(var(--side) * 50vw + var(--cx) * var(--u));
+      --ty: calc(var(--edge) * 50svh + var(--cy) * var(--u));
+      rotate: var(--cr);
+    }
+    .piece {
+      --corner-x: calc(var(--side) * 50vw + (var(--cx) + var(--ox) * 0.7) * var(--u));
+      --corner-y: calc(var(--edge) * 50svh + (var(--cy) + var(--oy) * 0.7) * var(--u));
+      width: calc(247 * var(--u));
+      height: calc(247 * var(--u));
+      --tx: var(--corner-x);
+      --ty: var(--corner-y);
+      rotate: calc(var(--cr) + var(--dr, 0deg) * var(--loose));
+    }
+    .name {
+      --tx: calc(var(--side) * 50vw + var(--lx) * var(--u));
+      --ty: calc(var(--edge) * 50svh + var(--ly) * var(--u));
+      rotate: 0deg;
+      font-size: var(--text);
+      letter-spacing: 0;
+      color: var(--ink);
+    }
+    .opener:hover .name {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  /* Phones: stacks in a column, spreading down the page.
+     Keep this query in step with index.astro. */
+  @media (max-width: 900px), (max-aspect-ratio: 1/1) {
+    .stack {
+      --hx: calc(8 - 16 * mod(var(--column), 2)) !important;
+      --hy: calc(395 + var(--column) * 262) !important;
+    }
+    .stack[data-state='open'] .card {
+      --sx: calc(-44 + 88 * mod(var(--i), 2)) !important;
+      --sy: calc(445 + var(--i) * 322) !important;
+      rotate: calc(var(--sr) * 0.6);
+    }
+    .stack[data-state='corner'] {
+      .piece {
+        --corner-x: calc((var(--slot) * 122 - 122 + var(--ox) * 0.4) * var(--u));
+        --corner-y: calc((1715 + var(--oy) * 0.4) * var(--u));
+        width: calc(84 * var(--u));
+        height: calc(84 * var(--u));
+      }
+      .print {
+        border-width: calc(4 * var(--u));
+        border-radius: calc(10 * var(--u));
+      }
+      .name {
+        --tx: calc((var(--slot) * 122 - 122) * var(--u));
+        --ty: calc(1792 * var(--u));
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack,
+    .stack :global(*) {
+      transition: none !important;
+    }
+  }
+</style>

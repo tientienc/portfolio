@@ -1,0 +1,93 @@
+---
+// Stand-in drawings, used until a card has a real image.
+interface Props {
+  stack: string;
+  index: number;
+}
+const { stack, index } = Astro.props;
+
+const pots = [
+  'M80 40h40c-2 16-6 22 10 38 26 26 20 72-10 86H80c-30-14-36-60-10-86 16-16 12-22 10-38Z',
+  'M34 84h132c-2 40-24 62-48 68v12H82v-12c-24-6-46-28-48-68Z',
+  'M52 62h80v14h10c36 0 36 58 0 58h-12c-4 14-10 24-18 28H72c-14-10-20-40-20-100Zm80 28v30h8c16 0 16-30 0-30Z',
+  'M88 34h24v12c26 4 34 12 34 20H54c0-8 8-16 34-20ZM56 74h88c16 34 8 74-14 92H70c-22-18-30-58-14-92Z',
+];
+const spoons = [
+  'M100 22c22 0 32 22 30 42-2 18-14 26-22 32l5 78c0 12-26 12-26 0l5-78c-8-6-20-14-22-32-2-20 8-42 30-42Z',
+  'M100 20c30 0 40 16 40 32s-14 32-32 34l3 86c0 10-22 10-22 0l3-86c-18-2-32-18-32-34s10-32 40-32Z',
+  'M72 24h56l6 44c1 16-14 24-24 26l4 78c0 12-28 12-28 0l4-78c-10-2-25-10-24-26Z',
+  'M100 24c14 0 21 26 21 48 0 14-6 22-13 28l8 70c0 12-32 12-32 0l8-70c-7-6-13-14-13-28 0-22 7-48 21-48Z',
+];
+---
+
+<svg viewBox="0 0 200 200" aria-hidden="true">
+  {stack === 'pottery' && <path d={pots[index]} fill-rule="evenodd" />}
+  {stack === 'spoons' && (
+    <path d={spoons[index]} transform={`rotate(${[24, -32, 40, -18][index]} 100 98)`} />
+  )}
+  {stack === 'product' && index === 0 && (
+    <>
+      <rect x="30" y="44" width="104" height="34" rx="17" opacity=".45" />
+      <rect x="54" y="90" width="116" height="66" rx="17" />
+    </>
+  )}
+  {stack === 'product' && index === 1 && (
+    <>
+      <rect x="36" y="42" width="128" height="22" rx="6" />
+      <rect x="36" y="76" width="60" height="82" rx="6" opacity=".45" />
+      <rect x="106" y="76" width="58" height="36" rx="6" />
+      <rect x="106" y="122" width="58" height="36" rx="6" opacity=".7" />
+    </>
+  )}
+  {stack === 'product' && index === 2 && (
+    <>
+      <rect x="30" y="50" width="76" height="28" rx="14" />
+      <rect x="114" y="50" width="56" height="28" rx="14" opacity=".45" />
+      <rect x="30" y="88" width="46" height="28" rx="14" opacity=".7" />
+      <rect x="84" y="88" width="86" height="28" rx="14" />
+      <rect x="30" y="126" width="98" height="28" rx="14" opacity=".45" />
+    </>
+  )}
+  {stack === 'product' && index === 3 && (
+    <>
+      <rect x="66" y="30" width="68" height="140" rx="14" opacity=".45" />
+      <rect x="76" y="46" width="48" height="48" rx="6" />
+      <rect x="76" y="104" width="48" height="8" rx="4" />
+      <rect x="76" y="120" width="30" height="8" rx="4" />
+    </>
+  )}
+  {stack === 'about' && index === 0 && (
+    <>
+      <circle cx="100" cy="74" r="32" />
+      <path d="M38 166c4-68 120-68 124 0Z" />
+    </>
+  )}
+  {stack === 'about' && index === 1 && (
+    <>
+      <rect x="34" y="122" width="38" height="40" rx="5" opacity=".45" />
+      <rect x="81" y="84" width="38" height="78" rx="5" opacity=".7" />
+      <rect x="128" y="42" width="38" height="120" rx="5" />
+    </>
+  )}
+  {stack === 'about' && index === 2 && (
+    <>
+      <circle cx="78" cy="80" r="42" opacity=".7" />
+      <circle cx="122" cy="80" r="42" opacity=".45" />
+      <circle cx="100" cy="118" r="42" opacity=".6" />
+    </>
+  )}
+  {stack === 'about' && index === 3 && (
+    <>
+      <path d="M32 60h136l-68 54Z" />
+      <path d="M32 76l68 54 68-54v70H32Z" opacity=".6" />
+    </>
+  )}
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    height: 100%;
+    fill: var(--mark);
+  }
+</style>
