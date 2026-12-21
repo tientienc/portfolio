@@ -14,34 +14,42 @@ npm run dev
 
 Then open http://localhost:4321.
 
+## How the home page works
+
+Four stacks of cards sit on the home page. Opening one spreads its cards out and
+sends the other stacks to the corners. Each stack has its own link, such as
+`/portfolio/#pottery`.
+
 ## Where things live
 
 | What | Where |
 | --- | --- |
-| Your name, role, email and links | `src/site.ts` |
-| Pages (Home, Projects, About) | `src/pages/` |
-| Projects (one Markdown file each) | `src/content/projects/` |
-| Shared header and footer | `src/layouts/BaseLayout.astro` |
-| Colors and fonts | `src/styles/global.css` |
-| Images and other static files | `public/` |
+| Intro text | `src/site.ts` |
+| Stacks (name, heading, overview) | `src/content/stacks/` |
+| Cards (one Markdown file each, in a folder per stack) | `src/content/cards/` |
+| Positions and angles, taken from Figma | `src/lib/layout.ts` |
+| Colors | `src/styles/global.css` |
+| Motion and phone layout | `src/components/Stack.astro`, `src/pages/index.astro` |
+| Opening and closing stacks | `src/scripts/stage.ts` |
 
-## Add a project
+## Add your photo
 
-Create a new file in `src/content/projects/`, for example `my-app.md`:
+Save it as `src/assets/portrait.png` (or `.jpg`, `.webp`, `.avif`). It replaces the placeholder.
+
+## Edit a card
+
+Put the image next to the card's file and point to it:
 
 ```md
 ---
-title: My App
-summary: One sentence about what it does.
-date: 2026-11-01
-tags: [Web app]
-link: https://example.com        # optional
-repo: https://github.com/you/repo # optional
-featured: true                    # show it on the home page
+title: spoon 1
+order: 1
+image: ./spoon-1.jpg
+alt: A cherry wood spoon with a long handle
 ---
-
-Write about the project here.
 ```
+
+Each stack holds up to four cards. To fit more, add positions in `src/lib/layout.ts`.
 
 ## Build for deployment
 

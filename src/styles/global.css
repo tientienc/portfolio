@@ -1,26 +1,66 @@
-:root {
-  --bg: #fbfaf7;
-  --surface: #ffffff;
-  --text: #1c1b19;
-  --muted: #6b6760;
-  --border: #e6e2da;
-  --accent: #2f5d50;
-  --accent-soft: #e4eee9;
-  --radius: 12px;
-  --max: 960px;
-  color-scheme: light dark;
+/* Registered so the browser can animate them: card positions (Stack.astro),
+   then the camera (index.astro). */
+@property --tx {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --ty {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --cam-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --cam-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --zoom {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #141413;
-    --surface: #1d1d1b;
-    --text: #ecebe7;
-    --muted: #a19d95;
-    --border: #2e2d2a;
-    --accent: #7fbfa9;
-    --accent-soft: #1f2e29;
-  }
+:root {
+  --porcelain: #edf1f1;
+  --ink: #1b1f24;
+  --paper: #ffffff;
+  color-scheme: light;
+}
+
+/* One glaze per stack: four shades for the cards, then the color drawn on them. */
+[data-stack='product'] {
+  --c1: #2647c2;
+  --c2: #1b3590;
+  --c3: #4163da;
+  --c4: #162a70;
+  --mark: #e3e9ff;
+}
+[data-stack='pottery'] {
+  --c1: #a5c8b3;
+  --c2: #87b097;
+  --c3: #bfd8c7;
+  --c4: #76a088;
+  --mark: #1f4435;
+}
+[data-stack='spoons'] {
+  --c1: #e7d09f;
+  --c2: #d6b87c;
+  --c3: #f0e1c0;
+  --c4: #c8a565;
+  --mark: #5e3a1a;
+}
+[data-stack='about'] {
+  --c1: #a13a26;
+  --c2: #7f2a1b;
+  --c3: #ba513a;
+  --c4: #6a2115;
+  --mark: #fbe6db;
 }
 
 *,
@@ -35,63 +75,19 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.65;
-}
-
-a {
-  color: var(--accent);
-  text-underline-offset: 3px;
+  background: var(--porcelain);
+  color: var(--ink);
+  font-family: 'Familjen Grotesk Variable', system-ui, sans-serif;
+  line-height: 1.4;
 }
 
 h1,
 h2,
-h3 {
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.5em;
-}
-
-h1 {
-  font-size: clamp(2.25rem, 6vw, 3.5rem);
-}
-
-h2 {
-  font-size: 1.5rem;
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-}
-
-.container {
-  width: 100%;
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-.muted {
-  color: var(--muted);
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0;
+p,
+figure {
   margin: 0;
-  list-style: none;
 }
 
-.tags li {
-  font-size: 0.8rem;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
+a {
+  color: inherit;
 }
