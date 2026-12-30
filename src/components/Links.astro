@@ -1,0 +1,61 @@
+---
+// Dots beside the photos, one per link in src/site.ts. A dot without an address
+// yet is only a placeholder and can't be clicked.
+import { site } from '../site';
+
+// Centers in the 1512 x 982 Figma frame, measured from the middle.
+const spots = [
+  { x: -204.5, y: 198.5 },
+  { x: -245.5, y: 363.5 },
+  { x: -383.5, y: 392.5 },
+];
+if (site.links.length > spots.length) throw new Error('Add a spot in Links.astro for each link.');
+---
+
+<ul>
+  {site.links.map(({ name, href }, i) => (
+    <li style={{ '--x': spots[i].x, '--y': spots[i].y, '--n': i }}>
+      {href ? (
+        <a class="dot" href={href} title={name}><span class="unseen">{name}</span></a>
+      ) : (
+        <span class="dot"><span class="unseen">{name}</span></span>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    --d: max(44px, calc(55 * var(--u)));
+    position: absolute;
+    left: calc(50% + var(--x) * var(--u) - var(--d) / 2);
+    top: calc(50% + var(--y) * var(--u) - var(--d) / 2);
+    width: var(--d);
+  }
+  .dot {
+    display: block;
+    height: var(--d);
+    border-radius: 50%;
+    background: #d9d9d9;
+  }
+  a:hover {
+    background: var(--line);
+  }
+  a:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Phones: a row under the photos. Keep this query in step with Stack.astro. */
+  @media (max-width: 900px), (max-aspect-ratio: 1/1) {
+    li {
+      left: calc(50% + (var(--n) - 1) * 96 * var(--u) - var(--d) / 2);
+      top: calc(1075 * var(--u));
+    }
+  }
+</style>

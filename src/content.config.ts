@@ -5,12 +5,14 @@ import { z } from 'astro/zod';
 // The four stacks on the home page, one Markdown file each.
 const stacks = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/stacks' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     name: z.string(),
     order: z.number(),
     // Shown on the center card once the stack is spread out.
     heading: z.string(),
     overview: z.string(),
+    // The top photo, for the about stack.
+    photo: image().optional(),
   }),
 });
 
