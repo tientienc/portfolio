@@ -35,7 +35,7 @@ const stackVars = {
 };
 
 const cardVars = (i: number) => {
-  const pile = pileOffset(i, home.r);
+  const pile = pileOffset(stack.id, i, home.r);
   const spot = layout.spread[i];
   return {
     '--i': i,
@@ -71,6 +71,11 @@ const cardVars = (i: number) => {
           {data.image
             ? <Image src={data.image} alt={data.alt} widths={[400, 800]} sizes="400px" />
             : !data.layered && <Artwork stack={stack.id} index={i} />}
+          {i === 0 && stack.data.photo && (
+            <div class="cover">
+              <Image src={stack.data.photo} alt="" widths={[400, 800]} sizes="400px" />
+            </div>
+          )}
         </div>
         {data.layered && !data.image && (
           <div class="print overlay"><Artwork stack={stack.id} index={i} /></div>
@@ -102,10 +107,22 @@ const cardVars = (i: number) => {
     --ease-y: var(--slide-a);
   }
 
+  .stack {
+    --corner: calc(20 * var(--u));
+    --pw: 374.4;
+    --ph: 262.5;
+  }
+  /* The photos: squarer, with sharp corners. */
+  .stack[data-stack='about'] {
+    --corner: 0px;
+    --pw: 238;
+    --ph: 228;
+  }
+
   .piece {
     --loose: 1;
-    --w: calc(374.4 * var(--pile-scale) * var(--u));
-    --h: calc(262.5 * var(--pile-scale) * var(--u));
+    --w: calc(var(--pw) * var(--pile-scale) * var(--u));
+    --h: calc(var(--ph) * var(--pile-scale) * var(--u));
     --ox: calc(var(--dx, 0) * var(--loose) * var(--pile-scale));
     --oy: calc(var(--dy, 0) * var(--loose) * var(--pile-scale));
     width: var(--w);
@@ -137,13 +154,9 @@ const cardVars = (i: number) => {
     overflow: hidden;
     display: grid;
     place-items: center;
+    position: relative;
     background: var(--shade);
-    border: calc(9 * var(--u)) solid var(--paper);
-    border-radius: calc(20 * var(--u));
-    box-shadow:
-      0 1px 2px rgb(27 31 36 / 0.16),
-      0 calc(10 * var(--u)) calc(26 * var(--u)) rgb(27 31 36 / 0.14);
-    transition: box-shadow 0.4s ease-out;
+    border-radius: var(--corner);
   }
   .print :global(svg) {
     width: 78%;
@@ -156,6 +169,11 @@ const cardVars = (i: number) => {
     height: 100%;
     object-fit: cover;
   }
+  .cover {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.25s;
+  }
   .overlay {
     position: absolute;
     left: -11%;
@@ -163,10 +181,9 @@ const cardVars = (i: number) => {
     width: 122%;
     height: 68%;
     opacity: 0;
-    background: var(--c3);
-    transition:
-      opacity 0.25s,
-      box-shadow 0.4s ease-out;
+    --shade: var(--c3);
+    border: 1px solid var(--paper);
+    transition: opacity 0.25s;
   }
 
   figcaption {
@@ -187,10 +204,8 @@ const cardVars = (i: number) => {
     rotate: var(--hr);
     white-space: nowrap;
     font-size: var(--name-size);
-    font-weight: 600;
-    letter-spacing: -0.03em;
     line-height: 1;
-    color: var(--mark);
+    color: var(--ink);
     transition:
       --tx var(--slide-time) var(--ease-x),
       --ty var(--slide-time) var(--ease-y),
@@ -201,12 +216,17 @@ const cardVars = (i: number) => {
       opacity 0.2s 0.32s;
   }
 
+  /* The photos speak for themselves until they wait in a corner. */
+  .stack[data-stack='about'][data-state='home'] .name {
+    opacity: 0;
+  }
+
   .opener {
     text-decoration: none;
     outline: none;
   }
   .hit {
-    border-radius: calc(20 * var(--u));
+    border-radius: var(--corner);
   }
   .opener:focus-visible .hit {
     outline: 3px solid var(--ink);
@@ -229,10 +249,8 @@ const cardVars = (i: number) => {
     padding: 44px 18px 18px;
     text-align: center;
     background: var(--paper);
-    border-radius: 14px;
-    box-shadow:
-      0 1px 2px rgb(27 31 36 / 0.16),
-      0 10px 26px rgb(27 31 36 / 0.12);
+    border: 1px solid var(--line);
+    border-radius: var(--corner);
     --tx: calc(var(--hx) * var(--u));
     --ty: calc(var(--hy) * var(--u));
     rotate: var(--hr);
@@ -276,12 +294,11 @@ const cardVars = (i: number) => {
     font-size: 0.9375rem;
     font-weight: 600;
     text-decoration: none;
-    background: var(--c1);
-    color: var(--mark);
+    background: #dcdbdb;
+    color: var(--ink);
   }
   .back:hover {
-    background: var(--c2);
-    color: var(--porcelain);
+    background: var(--line);
   }
   .back:focus-visible {
     outline: 3px solid var(--ink);
@@ -299,11 +316,8 @@ const cardVars = (i: number) => {
       rotate: var(--sr);
       transition-delay: calc(var(--i) * var(--deal, 52ms));
     }
-    /* A single sheet lies flatter than a pile, so its shadow tightens. */
-    .print {
-      box-shadow:
-        0 1px 2px rgb(27 31 36 / 0.2),
-        0 calc(3 * var(--u)) calc(9 * var(--u)) rgb(27 31 36 / 0.12);
+    .cover {
+      opacity: 0;
     }
     .print :global(svg),
     .overlay,
@@ -368,7 +382,7 @@ const cardVars = (i: number) => {
   @media (max-width: 900px), (max-aspect-ratio: 1/1) {
     .stack {
       --hx: calc(8 - 16 * mod(var(--column), 2)) !important;
-      --hy: calc(395 + var(--column) * 262) !important;
+      --hy: calc(170 + var(--column) * 262) !important;
     }
     .stack[data-state='open'] .card {
       --sx: calc(-44 + 88 * mod(var(--i), 2)) !important;
@@ -381,10 +395,6 @@ const cardVars = (i: number) => {
         --corner-y: calc((1715 + var(--oy) * 0.4) * var(--u));
         width: calc(84 * var(--u));
         height: calc(84 * var(--u));
-      }
-      .print {
-        border-width: calc(4 * var(--u));
-        border-radius: calc(10 * var(--u));
       }
       .name {
         --tx: calc((var(--slot) * 122 - 122) * var(--u));

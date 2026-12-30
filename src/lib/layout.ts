@@ -20,7 +20,7 @@ export interface StackLayout {
 
 export const layouts: Record<string, StackLayout> = {
   product: {
-    home: { x: 501.4, y: -237, r: 3.61 },
+    home: { x: 255.4, y: -175.2, r: 3.61 },
     corner: { side: 1, edge: -1, x: 10, y: -14, r: 12.23 },
     label: { x: -112, y: 142 },
     spread: [
@@ -31,7 +31,7 @@ export const layouts: Record<string, StackLayout> = {
     ],
   },
   pottery: {
-    home: { x: 481.6, y: 110.6, r: -8.42 },
+    home: { x: 183.9, y: 225.1, r: -4.08 },
     corner: { side: -1, edge: 1, x: 0, y: 47, r: -9.3 },
     label: { x: 114, y: -128 },
     spread: [
@@ -42,7 +42,7 @@ export const layouts: Record<string, StackLayout> = {
     ],
   },
   spoons: {
-    home: { x: 56.6, y: -281.9, r: 0 },
+    home: { x: -286.1, y: -205, r: -1.76 },
     corner: { side: -1, edge: -1, x: -31, y: -14, r: -9.3 },
     label: { x: 111, y: 142 },
     spread: [
@@ -53,7 +53,7 @@ export const layouts: Record<string, StackLayout> = {
     ],
   },
   about: {
-    home: { x: 30.7, y: 60.7, r: -8.24 },
+    home: { x: -391.5, y: 203, r: 6.12 },
     corner: { side: 1, edge: 1, x: 0, y: 34, r: 12.23 },
     label: { x: -126, y: -140 },
     spread: [
@@ -74,9 +74,17 @@ const pile = [
   { x: -15, y: 23.9, r: 1.51 },
 ];
 
+// The photos: two square prints, so the last two hide behind the second.
+const photos = [
+  { x: 0, y: 0, r: 0 },
+  { x: 0, y: 0, r: -6.12 },
+  { x: 0, y: 0, r: -6.12 },
+  { x: 0, y: 0, r: -6.12 },
+];
+
 // The pile offset, turned to match its stack's own rotation.
-export function pileOffset(index: number, rotation: number) {
-  const { x, y, r } = pile[index];
+export function pileOffset(stack: string, index: number, rotation: number) {
+  const { x, y, r } = (stack === 'about' ? photos : pile)[index];
   const a = (rotation * Math.PI) / 180;
   return {
     x: +(x * Math.cos(a) - y * Math.sin(a)).toFixed(2),

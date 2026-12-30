@@ -26,41 +26,27 @@
   initial-value: 1;
 }
 
+/* Wireframe grays from the Figma frame. Visual design comes later. */
 :root {
-  --porcelain: #edf1f1;
-  --ink: #1b1f24;
-  --paper: #ffffff;
+  --table: #fff;
+  --ink: #000;
+  --paper: #fff;
+  --line: #b1b1b1;
+  /* Four shades for the cards in a pile, then the color drawn on them. */
+  --c1: #dcdbdb;
+  --c2: #b1b1b1;
+  --c3: #c5c5c5;
+  --c4: #c5c5c5;
+  --mark: #6f6f6f;
   color-scheme: light;
 }
 
-/* One glaze per stack: four shades for the cards, then the color drawn on them. */
-[data-stack='product'] {
-  --c1: #2647c2;
-  --c2: #1b3590;
-  --c3: #4163da;
-  --c4: #162a70;
-  --mark: #e3e9ff;
-}
-[data-stack='pottery'] {
-  --c1: #a5c8b3;
-  --c2: #87b097;
-  --c3: #bfd8c7;
-  --c4: #76a088;
-  --mark: #1f4435;
-}
-[data-stack='spoons'] {
-  --c1: #e7d09f;
-  --c2: #d6b87c;
-  --c3: #f0e1c0;
-  --c4: #c8a565;
-  --mark: #5e3a1a;
-}
+/* The photos. */
 [data-stack='about'] {
-  --c1: #a13a26;
-  --c2: #7f2a1b;
-  --c3: #ba513a;
-  --c4: #6a2115;
-  --mark: #fbe6db;
+  --c1: #bebdbd;
+  --c2: #d9d9d9;
+  --c3: #d9d9d9;
+  --c4: #d9d9d9;
 }
 
 *,
@@ -75,7 +61,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--porcelain);
+  background: var(--table);
   color: var(--ink);
   font-family: 'Familjen Grotesk Variable', system-ui, sans-serif;
   line-height: 1.4;
@@ -90,4 +76,14 @@ figure {
 
 a {
   color: inherit;
+}
+
+/* Read out by screen readers, not drawn. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

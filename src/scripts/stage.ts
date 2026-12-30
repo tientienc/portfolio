@@ -85,7 +85,7 @@ function update() {
 function phoneScrollTo(stack?: HTMLElement) {
   if (!stack) return 0;
   const unit = Math.min(innerWidth / 390, 1.3);
-  return (395 + stacks.indexOf(stack) * 262) * unit - innerHeight / 2;
+  return (170 + stacks.indexOf(stack) * 262) * unit - innerHeight / 2;
 }
 
 function go(id?: string) {
